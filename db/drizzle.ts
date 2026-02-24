@@ -1,0 +1,11 @@
+import { config } from "dotenv";
+import { drizzle } from "drizzle-orm/neon-http";
+import { schema } from "./schema";
+
+config({ path: ".env" });
+
+export const db = drizzle(process.env.DATABASE_URL as string, { schema });
+
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL is not defined");
+}
