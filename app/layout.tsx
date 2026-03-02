@@ -1,8 +1,8 @@
 import { getSEOTags, renderSchemaTags } from "@/lib/seo";
+import { config } from "@/config";
 import { Geist, Geist_Mono } from "next/font/google";
+import ClientLayout from "@/components/layout-client";
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,6 +15,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = getSEOTags({
+  title: `The Better Auth Starter is simple starter pack using Next.js, Better Auth, Shadcn, Drizzle, and Neon | ${config.appName}`,
+  description:
+    "A starter template for building authentication systems with Next.js and better-auth.",
+  keywords: ["Next.js", "Better Auth", "Shadcn", "Drizzle", "Neon"],
   canonicalUrlRelative: "/",
 });
 
@@ -29,15 +33,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          disableTransitionOnChange
-          enableSystem
-        >
-          {children}
-          <Toaster />
-        </ThemeProvider>
+        <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
   );

@@ -1,16 +1,19 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { getSessionCookie } from "better-auth/cookies";
+import { headers } from "next/headers";
+import { ratelimit } from "@/lib/redis";
 
 export async function proxy(request: NextRequest) {
-  const sessionCookie = await getSessionCookie(request);
+  const forwardedFor = (await headers()).get("x-forwarded-for");
+  const realIp = (await headers()).get("x-real-ip");
+  const ip = forwardedFor?.split(",")[0] || realIp || "127.0.0.1";
 
-  if (!sessionCookie) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
+  const { success } = await ratelimit.limit(ip);
 
-  return NextResponse.next();
+  return success
+    ? NextResponse.next()
+    : NextResponse.redirect(new URL("/blocked", request.url));
 }
 
 export const config = {
-  matcher: ["/dashboard"],
+  matcher: ["/api/accept-invitation/:path*"],
 };
